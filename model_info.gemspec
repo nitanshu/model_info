@@ -13,7 +13,7 @@ Gem::Specification.new do |s|
   s.description = 'ModelInfo provides the UI interface for the CRUD of all models (including engine\'s) and their associated models. It also enables the admin to download the CSV and JSON format data of all the Models and their associated Models.'
   s.license = 'MIT'
   s.homepage = 'https://github.com/nitanshu/model_info'
-  s.files = Dir['{app,config,lib}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.rdoc']
+  s.files = Dir['{app,config,lib}/**/*', 'MIT-LICENSE', 'Rakefile', 'README.md']
 
   s.add_runtime_dependency 'kaminari', '~> 1.2.2'
   s.add_runtime_dependency 'railties', '>= 6.0'
