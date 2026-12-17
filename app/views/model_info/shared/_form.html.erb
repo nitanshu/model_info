@@ -1,10 +1,16 @@
 <%= render 'model_info/shared/flash_messages' unless flash.empty? %>
 <div class='jumbotron'>
   <%= form_for model_data, url: url, method: local_assigns[:new] ? :post : :patch do |f| %>
+      <%= hidden_field_tag :model_class, local_assigns[:parent_model_class] || model_class %>
+      <% if local_assigns[:parent_model_class] %>
+        <%= hidden_field_tag :model_object_id, @model_object_id %>
+        <%= hidden_field_tag :associated_model_class, model_class %>
+        <%= hidden_field_tag :associated_model_name, @associated_model_name %>
+        <%= hidden_field_tag :macro, @macro %>
+      <% end %>
       <% (model_data.class.column_names - %w(id serialized_options created_at updated_at)).each do |attribute| %>
           <div class='form-group'>
             <%= f.label attribute %>
-            <%= hidden_field_tag :model_class, model_class %>
             <div class='form-group'>
               <%= f.text_field attribute, :class => 'form-control' %>
             </div>
