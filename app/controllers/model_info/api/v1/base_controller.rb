@@ -3,14 +3,29 @@
 module ModelInfo
   module Api
     module V1
-      # :nodoc
-      class BaseController < ::ApplicationController
-        def models_array
-          Rails.application.eager_load!
-          model_names = ActiveRecord::Base.descendants.collect { |model| model.to_s if model.table_exists? }.compact
-          model_names.delete('ActiveStorage::Blob')
-          model_names.delete('ActiveStorage::Attachment')
-          @model_array = model_names.map(&:pluralize).map(&:downcase)
+      class BaseController < ActionController::API
+        rescue_from ActiveRecord::RecordNotFound, with: :render_not_found
+
+        private
+
+        def set_model
+          @model = ModelInfo.find_model_class(params[:model_name])
+          render json: { error: "Model '#{params[:model_name]}' not found" }, status: :not_found unless @model
+        end
+
+        def model_attributes_for(klass)
+          except = %w[id created_at updated_at]
+          klass.attribute_names.reject { |attr| except.include?(attr) }
+        end
+
+        def permit_params_for(klass)
+          key = klass.model_name.param_key
+          source = params[key].is_a?(ActionController::Parameters) ? params.require(key) : params
+          source.permit(model_attributes_for(klass))
+        end
+
+        def render_not_found
+          render json: { error: 'Record not found' }, status: :not_found
         end
       end
     end

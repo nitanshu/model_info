@@ -11,7 +11,7 @@ module ModelInfo
 
     def model_column_value(model_data, model_column_name)
       column_value = model_data.send(model_column_name.to_sym)
-      column_value.class =='String' ? column_value.truncate(14) : column_value.to_s.truncate(14)
+      column_value.is_a?(String) ? column_value.truncate(14) : column_value.to_s.truncate(14)
     end
 
     def model_actions(model_data)
@@ -43,15 +43,10 @@ module ModelInfo
     # [:subordinates, :has_many]=>"Employee"
     # }
     def associations_hash
-      relationship_hash ={}, active_record_name=[], klass_name=[]
-      model_reflection_on_associations.each do |reflection|
-        if reflection.options[:polymorphic]
-          active_record_name.push(reflection.active_record.name)
-        else
-          klass_name.push(reflection.klass.name)
-        end
+      model_reflection_on_associations.each_with_object({}) do |reflection, hash|
+        target_class = reflection.options[:polymorphic] ? nil : reflection.klass.name
+        hash[[reflection.name, reflection.macro]] = target_class
       end
-      relationship_hash = model_reflection_on_associations.map { |x| [x.name, x.macro] }.zip(active_record_name+klass_name).inject({}) { |h, e| h[e.first] = e.last; h }
     end
   end
 end

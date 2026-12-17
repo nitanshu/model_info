@@ -1,3 +1,6 @@
+<% if @model_class.blank? %>
+  <div class="alert alert-info">No models with database tables were found.</div>
+<% else %>
 <div class='top_block col-md-12'>
   <h3 class='pull-left'><%= @model_class %></h3>
 
@@ -26,13 +29,16 @@
           <% if associations_hash.empty? %>
               <%= "Sorry no association exist for #{@model_class}" %>
           <% else %>
-              <% associations_hash.each do |association_name_and_macro, model_class| %>
-                  <%= link_to "#{association_name_and_macro.last} #{association_name_and_macro.first} |",
-                              associations_index_path(associated_model_name: association_name_and_macro.first,
-                                                      model_object_id: model_data.id,
-                                                      model_class: @model_class,
-                                                      associated_model_class: model_class,
-                                                      macro: association_name_and_macro.last) %>
+              <% associations_hash.each do |association_name_and_macro, assoc_model_class| %>
+                  <% resolved_class = assoc_model_class || model_data.public_send(association_name_and_macro.first)&.class&.name %>
+                  <% if resolved_class %>
+                    <%= link_to "#{association_name_and_macro.last} #{association_name_and_macro.first} |",
+                                associations_index_path(associated_model_name: association_name_and_macro.first,
+                                                        model_object_id: model_data.id,
+                                                        model_class: @model_class,
+                                                        associated_model_class: resolved_class,
+                                                        macro: association_name_and_macro.last) %>
+                  <% end %>
               <% end %>
           <% end %>
         </td>
@@ -48,4 +54,5 @@
     <%= rel_next_prev_link_tags @model_pagination unless @model_pagination.empty? %>
   </ul>
 </nav>
+<% end %>
 

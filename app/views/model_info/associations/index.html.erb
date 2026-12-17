@@ -20,24 +20,25 @@
           <tr>
             <% associated_model_column_names.each do |d| %>
                 <td>
-                  <%= @associated_model_data.send(d).class=='String' ? @associated_model_data.send(d).truncate(14) : @associated_model_data.send(d).to_s.truncate(14) %>
+                  <%= @associated_model_data.send(d).is_a?(String) ? @associated_model_data.send(d).truncate(14) : @associated_model_data.send(d).to_s.truncate(14) %>
                 </td>
             <% end %>
             <%= association_actions(@associated_model_data) %>
           </tr>
       <% end %>
+    </table>
   <% else %>
       <% @associated_model_pagination.each do |y| %>
           <tr>
             <% associated_model_column_names.each do |k| %>
                 <td>
-                  <%= y.send(k.to_sym).class=='String' ? y.send(k.to_sym).truncate(14) : y.send(k.to_sym).to_s.truncate(14) %>
+                  <%= y.send(k.to_sym).is_a?(String) ? y.send(k.to_sym).truncate(14) : y.send(k.to_sym).to_s.truncate(14) %>
                 </td>
             <% end %>
             <%= association_actions(y) %>
           </tr>
       <% end %>
-      </table>
+    </table>
 
       <%= association_download_actions %>
 
