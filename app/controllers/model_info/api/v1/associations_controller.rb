@@ -24,6 +24,9 @@ module ModelInfo
                               end
 
           if associated_object.save
+            if @reflection.macro == :has_and_belongs_to_many && !@parent_object.public_send(@association_name).exists?(associated_object.id)
+              @parent_object.public_send(@association_name) << associated_object
+            end
             render json: associated_object, status: :created
           else
             render json: { errors: associated_object.errors.full_messages }, status: :unprocessable_entity
@@ -54,7 +57,11 @@ module ModelInfo
             render json: { error: "Association '#{@association_name}' not found on #{@model}" }, status: :not_found and return
           end
 
-          @associated_klass = @reflection.klass
+          @associated_klass = if @reflection.polymorphic?
+                                @parent_object.public_send(@association_name)&.class
+                              else
+                                @reflection.klass
+                              end
         end
 
         def singular_association?

@@ -22,7 +22,12 @@ module ModelInfo
     end
 
     def download_xml
-      send_data @model_data.to_xml,
+      xml_payload = if @model_data.respond_to?(:map)
+                      @model_data.map(&:attributes).to_xml(root: @model_name.pluralize)
+                    else
+                      (@model_data&.attributes || {}).to_xml(root: @model_name)
+                    end
+      send_data xml_payload,
                 type: 'application/xml; charset=utf-8',
                 disposition: "attachment; filename=#{@model_name}-#{DateTime.now}.xml"
     end
