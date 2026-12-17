@@ -1,3 +1,6 @@
+<% if @model_class.blank? %>
+  <div class="alert alert-info">No models with database tables were found.</div>
+<% else %>
 <div class='top_block col-md-12'>
   <h3 class='pull-left'><%= @model_class %></h3>
 
@@ -48,4 +51,5 @@
     <%= rel_next_prev_link_tags @model_pagination unless @model_pagination.empty? %>
   </ul>
 </nav>
+<% end %>
 

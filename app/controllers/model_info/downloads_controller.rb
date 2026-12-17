@@ -1,55 +1,47 @@
-require_dependency "model_info/application_controller"
 module ModelInfo
   class DownloadsController < ApplicationController
     before_action :set_model_instance
-    before_action :authenticate_request
+    before_action :fetch_data
 
     def download_csv
       csv_string = CSV.generate do |csv|
         csv << @model_class.column_names
-        @model_data.each do |model|
-          values = model.attributes.values
-          csv.add_row values
+        Array(@model_data).each do |model|
+          csv.add_row model.attributes.values
         end
       end
       send_data csv_string,
-                :type => 'text/csv; charset=iso-8859-1; header=present',
-                :disposition => "attachment; filename=#{@model_name}-#{DateTime.now}.csv"
+                type: 'text/csv; charset=utf-8; header=present',
+                disposition: "attachment; filename=#{@model_name}-#{DateTime.now}.csv"
     end
 
     def download_json
       send_data @model_data.to_json,
-                :type => 'text/json; charset=iso-8859-1; header=present',
-                :disposition => "attachment; filename=#{@model_name}-#{DateTime.now}.json"
+                type: 'application/json; charset=utf-8',
+                disposition: "attachment; filename=#{@model_name}-#{DateTime.now}.json"
     end
 
     def download_xml
       send_data @model_data.to_xml,
-                :type => 'text/xml; charset=iso-8859-1; header=present',
-                :disposiftion => "attachment; filename=#{@model_name}-#{DateTime.now}.xml"
+                type: 'application/xml; charset=utf-8',
+                disposition: "attachment; filename=#{@model_name}-#{DateTime.now}.xml"
     end
 
     private
 
     def set_model_instance
-      @model_class = params[:model_class].try(:constantize)
-      @model_name = @model_class.to_s.downcase
+      @model_class = ModelInfo.find_model_class(params[:model_class])
+      return redirect_to(root_path, alert: 'Model not found') unless @model_class
+
+      @model_name = @model_class.model_name.param_key
     end
 
-    def authenticate_request
-      if params[:associated_model_name]
-        fetch_associated_model_data
+    def fetch_data
+      if params[:associated_model_name].present?
+        @model_data = @model_class.find(params[:model_object_id]).send(params[:associated_model_name])
       else
-        fetch_model_data
+        @model_data = @model_class.all
       end
-    end
-
-    def fetch_model_data
-      @model_data = @model_class.all
-    end
-
-    def fetch_associated_model_data
-      @model_data = @model_class.find(params[:model_object_id]).send(params[:associated_model_name])
     end
   end
 end

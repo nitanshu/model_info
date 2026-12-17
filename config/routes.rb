@@ -3,20 +3,22 @@ ModelInfo::Engine.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      Rails.application.eager_load!
-      model_names = ActiveRecord::Base.descendants.collect { |model| model.to_s if model.table_exists? }.compact
-      model_names.delete('ActiveStorage::Blob')
-      model_names.delete('ActiveStorage::Attachment')
-      model_names = model_names.map(&:pluralize).map(&:downcase)
-      model_names.each do |model|
-        get model, to: 'models#index'
-        post model, to: 'models#create'
-        get "#{model}/:id", to: 'models#show'
-        put "#{model}/:id", to: 'models#update'
-        delete "#{model}/:id", to: 'models#destroy'
-      end
+      get    ':model_name',     to: 'models#index'
+      post   ':model_name',     to: 'models#create'
+      get    ':model_name/:id', to: 'models#show'
+      put    ':model_name/:id', to: 'models#update'
+      patch  ':model_name/:id', to: 'models#update'
+      delete ':model_name/:id', to: 'models#destroy'
+
+      get    ':model_name/:id/:association_name',                 to: 'associations#index'
+      post   ':model_name/:id/:association_name',                 to: 'associations#create'
+      get    ':model_name/:id/:association_name/:association_id', to: 'associations#show'
+      put    ':model_name/:id/:association_name/:association_id', to: 'associations#update'
+      patch  ':model_name/:id/:association_name/:association_id', to: 'associations#update'
+      delete ':model_name/:id/:association_name/:association_id', to: 'associations#destroy'
     end
   end
+
   get 'models', to: 'models#index'
   get 'model_new', to: 'models#new'
   post 'model_create', to: 'models#create'
@@ -25,7 +27,7 @@ ModelInfo::Engine.routes.draw do
   patch 'model_update', to: 'models#update'
   delete 'model_destroy', to: 'models#destroy'
 
-  get 'associations_index',  to: 'associations#index'
+  get 'associations_index', to: 'associations#index'
   get 'association_new', to: 'associations#new'
   post 'association_create', to: 'associations#create'
   get 'association_show', to: 'associations#show'
